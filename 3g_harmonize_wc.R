@@ -1,4 +1,4 @@
-# True color specific targets list for the harmonization step
+# Water Color specific targets list for the harmonization step
 
 p3_wc_targets_list <- list(
   
@@ -74,7 +74,7 @@ p3_wc_targets_list <- list(
   ),
   
   # Record of rows that were dropped early in harmonization for not being part
-  # of True Color params of interest
+  # of Water Color params of interest
   tar_file_read(
     name = p3_wc_param_change_table,
     command = p3_wc_harmonized$wc_param_change_table_path,
@@ -87,7 +87,7 @@ p3_wc_targets_list <- list(
     read = read_csv(file = !!.x)
   ),
   
-  # Harmonized True Color data containing grouping IDs for simultaneous
+  # Harmonized Water Color data containing grouping IDs for simultaneous
   # records, but not aggregated
   tar_file_read(
     name = p3_wc_preagg_grouped,
@@ -95,7 +95,7 @@ p3_wc_targets_list <- list(
     read = read_feather(path = !!.x),
     packages = "feather"),
   
-  # Harmonized True Color data after simultaneous record aggregation (i.e.,
+  # Harmonized Water Color data after simultaneous record aggregation (i.e.,
   # final product)
   tar_file_read(
     name = p3_wc_agg_harmonized,

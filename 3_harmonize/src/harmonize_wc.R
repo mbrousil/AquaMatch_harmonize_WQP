@@ -1205,6 +1205,14 @@ harmonize_wc <- function(raw_wc, p_codes){
     na.omit() %>%
     nrow()
   
+  # Tiers that have at least one non-NA CV (for the plot subtitle)
+  tiers_with_cv <- no_simul_wc_tier_label %>%
+    filter(!is.na(harmonized_value_cv)) %>%
+    pull(tier) %>%
+    unique() %>%
+    sort() %>%
+    paste(collapse = ", ")
+  
   tier_cv_dist <- no_simul_wc_tier_label %>%
     select(parameter, tier_label, harmonized_value_cv) %>%
     mutate(plot_value = harmonized_value_cv + 0.001) %>%
@@ -1213,16 +1221,20 @@ harmonize_wc <- function(raw_wc, p_codes){
     geom_histogram(aes(plot_value), color = "black", fill = "white") +
     # facet_grid(cols = vars(tier_label), rows = vars(parameter), scales = "free_x") +
     facet_wrap(parameter ~ tier_label, scales = "free_x", ncol = 3) +
-    xlab(expression("Harmonized coefficient of variation, " ~ log[10] ~ " transformed)")) +
+    xlab(expression("Harmonized coefficient of variation (" * log[10] ~ "transformed)")) +
     ylab("Record count") +
     ggtitle(
       label = paste0(
-        "Distribution of harmonized CVs (Tier 0 only; n = ",
-        non_na_rows,
+        "Distribution of harmonized CVs by parameter and tier (n = ",
+        comma(non_na_rows),
         ")"
       ),
-      subtitle = "0.001 added to each value for the purposes of visualization only") +
-    scale_x_log10(label = label_scientific()) +
+      subtitle = paste0(
+        "Records with non-NA CVs only (tiers present: ", tiers_with_cv, ")\n",
+        "0.001 added to each value for the purposes of visualization only")) +
+    # check.overlap drops tick labels that would collide in narrow free-x panels
+    scale_x_log10(label = label_scientific(),
+                  guide = guide_axis(check.overlap = TRUE)) +
     theme_bw() +
     theme(strip.text = element_text(size = 7))
   

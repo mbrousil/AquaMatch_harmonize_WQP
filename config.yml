@@ -21,7 +21,7 @@ default:
   google_email: ""
   # The local directory where the first {targets} pipeline is located (i.e.,
   # the pipeline that runs the download step)
-  download_repo_directory: "../AquaMatch_download_WQP/"
+  download_repo_directory: "../AquaMatch_download_WQP_alkalinity/"
   # Use a stable version of the parameter datasets?
   chl_use_stable: FALSE
   doc_use_stable: FALSE
@@ -39,7 +39,9 @@ default:
 # Google Drive in `drive_project_folder`
 use_stable:
   google_email: ""
-  download_repo_directory: "../AquaMatch_download_WQP/"
+  download_repo_directory: "../AquaMatch_download_WQP_alkalinity/"
+  alk_use_stable: TRUE
+  alk_stable_date: "20260617" #YYYYMMDD format
   chl_use_stable: TRUE
   chl_stable_date: "20240701" #YYYYMMDD format
   doc_use_stable: TRUE
@@ -59,7 +61,9 @@ use_stable:
 # access for the ROSS group Google account.
 admin_update:
   google_email: "therossyndicate@gmail.com"
-  download_repo_directory: "../AquaMatch_download_WQP/"
+  download_repo_directory: "../AquaMatch_download_WQP_alkalinity/"
+  alk_use_stable: TRUE
+  alk_stable_date: "20260617" #YYYYMMDD format
   cdom_use_stable: TRUE
   cdom_stable_date: "20251211" #YYYYMMDD format
   chl_use_stable: TRUE

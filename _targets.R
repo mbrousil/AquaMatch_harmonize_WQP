@@ -21,7 +21,9 @@ tar_source(files = c(
   "3d_harmonize_sdd.R",
   "3e_harmonize_tss.R",
   "3f_harmonize_cdom.R",
+  "3f_harmonize_cdom.R",
   "3g_harmonize_wc.R",
+  "3h_harmonize_alk.R",
   "create_bookdown.R"))
 
 # The list of targets/steps
@@ -38,40 +40,46 @@ config_targets <- list(
   ),
   
   # Set Google Drive directory paths for parameter objects
-  tar_target(
-    name = p0_chl_output_path,
-    command = paste0(p0_harmonization_config$drive_project_folder,
-                     "chlorophyll/")
-  ),
+  # tar_target(
+  #   name = p0_chl_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "chlorophyll/")
+  # ),
+  # 
+  # tar_target(
+  #   name = p0_doc_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "doc/")
+  # ), 
+  # 
+  # tar_target(
+  #   name = p0_sdd_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "sdd/")
+  # ),
+  # 
+  # tar_target(
+  #   name = p0_tss_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "tss/")
+  # ),
+  # 
+  # tar_target(
+  #   name = p0_cdom_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "cdom/")
+  # ),
+  # 
+  # tar_target(
+  #   name = p0_wc_output_path,
+  #   command = paste0(p0_harmonization_config$drive_project_folder,
+  #                    "water_color/")
+  # ), 
   
   tar_target(
-    name = p0_doc_output_path,
+    name = p0_alk_output_path,
     command = paste0(p0_harmonization_config$drive_project_folder,
-                     "doc/")
-  ), 
-  
-  tar_target(
-    name = p0_sdd_output_path,
-    command = paste0(p0_harmonization_config$drive_project_folder,
-                     "sdd/")
-  ),
-  
-  tar_target(
-    name = p0_tss_output_path,
-    command = paste0(p0_harmonization_config$drive_project_folder,
-                     "tss/")
-  ),
-  
-  tar_target(
-    name = p0_cdom_output_path,
-    command = paste0(p0_harmonization_config$drive_project_folder,
-                     "cdom/")
-  ),
-  
-  tar_target(
-    name = p0_wc_output_path,
-    command = paste0(p0_harmonization_config$drive_project_folder,
-                     "water_color/")
+                     "alkalinity/")
   ), 
   
   # Check for Google Drive folder for harmonized file output, create it if it
@@ -89,131 +97,153 @@ config_targets <- list(
     error = "stop"
   ),
   
-  # Check for chlorophyll subfolder, create if not present
-  tar_target(
-    name = p0_check_chl_drive,
-    command = {
-      p0_check_drive_parent_folder
-      tryCatch({
-        drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_chl_output_path)
-      }, error = function(e) {
-        # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "chlorophyll",
-                    path = p0_harmonization_config$drive_project_folder)
-        drive_mkdir(name = "stable",
-                    path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "chlorophyll"))
-      })
-    },
-    packages = "googledrive",
-    cue = tar_cue("always"),
-    error = "stop"
-  ),
+  # # Check for chlorophyll subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_chl_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_chl_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "chlorophyll",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "chlorophyll"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
+  # 
+  # # Check for doc subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_doc_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_doc_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "doc",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "doc"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
+  # 
+  # # Check for sdd subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_sdd_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_sdd_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "sdd",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "sdd"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
+  # 
+  # # Check for tss subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_tss_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_tss_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "tss",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "tss"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
+  # 
+  # # Check for cdom subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_cdom_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_cdom_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "cdom",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "cdom"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
+  # 
+  # # Check for water color subfolder, create if not present
+  # tar_target(
+  #   name = p0_check_wc_drive,
+  #   command = {
+  #     p0_check_drive_parent_folder
+  #     tryCatch({
+  #       drive_auth(p0_harmonization_config$google_email)
+  #       drive_ls(p0_wc_output_path)
+  #     }, error = function(e) {
+  #       # if the outpath doesn't exist, create it along with a "stable" subfolder
+  #       drive_mkdir(name = "water_color",
+  #                   path = p0_harmonization_config$drive_project_folder)
+  #       drive_mkdir(name = "stable",
+  #                   path = paste0(p0_harmonization_config$drive_project_folder,
+  #                                 "water_color"))
+  #     })
+  #   },
+  #   packages = "googledrive",
+  #   cue = tar_cue("always"),
+  #   error = "stop"
+  # ),
   
-  # Check for doc subfolder, create if not present
+  # Check for alkalinity subfolder, create if not present
   tar_target(
-    name = p0_check_doc_drive,
+    name = p0_check_alk_drive,
     command = {
       p0_check_drive_parent_folder
       tryCatch({
         drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_doc_output_path)
+        drive_ls(p0_alk_output_path)
       }, error = function(e) {
         # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "doc",
+        drive_mkdir(name = "alkalinity",
                     path = p0_harmonization_config$drive_project_folder)
         drive_mkdir(name = "stable",
                     path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "doc"))
-      })
-    },
-    packages = "googledrive",
-    cue = tar_cue("always"),
-    error = "stop"
-  ),
-  
-  # Check for sdd subfolder, create if not present
-  tar_target(
-    name = p0_check_sdd_drive,
-    command = {
-      p0_check_drive_parent_folder
-      tryCatch({
-        drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_sdd_output_path)
-      }, error = function(e) {
-        # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "sdd",
-                    path = p0_harmonization_config$drive_project_folder)
-        drive_mkdir(name = "stable",
-                    path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "sdd"))
-      })
-    },
-    packages = "googledrive",
-    cue = tar_cue("always"),
-    error = "stop"
-  ),
-  
-  # Check for tss subfolder, create if not present
-  tar_target(
-    name = p0_check_tss_drive,
-    command = {
-      p0_check_drive_parent_folder
-      tryCatch({
-        drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_tss_output_path)
-      }, error = function(e) {
-        # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "tss",
-                    path = p0_harmonization_config$drive_project_folder)
-        drive_mkdir(name = "stable",
-                    path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "tss"))
-      })
-    },
-    packages = "googledrive",
-    cue = tar_cue("always"),
-    error = "stop"
-  ),
-  
-  # Check for cdom subfolder, create if not present
-  tar_target(
-    name = p0_check_cdom_drive,
-    command = {
-      p0_check_drive_parent_folder
-      tryCatch({
-        drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_cdom_output_path)
-      }, error = function(e) {
-        # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "cdom",
-                    path = p0_harmonization_config$drive_project_folder)
-        drive_mkdir(name = "stable",
-                    path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "cdom"))
-      })
-    },
-    packages = "googledrive",
-    cue = tar_cue("always"),
-    error = "stop"
-  ),
-  
-  # Check for water color subfolder, create if not present
-  tar_target(
-    name = p0_check_wc_drive,
-    command = {
-      p0_check_drive_parent_folder
-      tryCatch({
-        drive_auth(p0_harmonization_config$google_email)
-        drive_ls(p0_wc_output_path)
-      }, error = function(e) {
-        # if the outpath doesn't exist, create it along with a "stable" subfolder
-        drive_mkdir(name = "water_color",
-                    path = p0_harmonization_config$drive_project_folder)
-        drive_mkdir(name = "stable",
-                    path = paste0(p0_harmonization_config$drive_project_folder,
-                                  "water_color"))
+                                  "alkalinity"))
       })
     },
     packages = "googledrive",
@@ -244,62 +274,68 @@ config_targets <- list(
   
   # Google Drive IDs of exported files from the download pipeline
   
+  # tar_file_read(
+  #   name = p2_general_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/general_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_chl_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/chl_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_doc_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/doc_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_sdd_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/sdd_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_tss_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/tss_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_cdom_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/cdom_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
+  # 
+  # tar_file_read(
+  #   name = p2_wc_drive_ids,
+  #   command = paste0(p0_AquaMatch_download_WQP_directory,
+  #                    "2_download/out/wc_drive_ids.csv"),
+  #   cue = tar_cue("always"),
+  #   read = read_csv(file = !!.x)
+  # ),
   tar_file_read(
-    name = p2_general_drive_ids,
+    name = p2_alk_drive_ids,
     command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/general_drive_ids.csv"),
+                     "2_download/out/alk_drive_ids.csv"),
     cue = tar_cue("always"),
     read = read_csv(file = !!.x)
   ),
-  
-  tar_file_read(
-    name = p2_chl_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/chl_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
-  tar_file_read(
-    name = p2_doc_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/doc_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
-  tar_file_read(
-    name = p2_sdd_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/sdd_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
-  tar_file_read(
-    name = p2_tss_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/tss_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
-  tar_file_read(
-    name = p2_cdom_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/cdom_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
-  tar_file_read(
-    name = p2_wc_drive_ids,
-    command = paste0(p0_AquaMatch_download_WQP_directory,
-                     "2_download/out/wc_drive_ids.csv"),
-    cue = tar_cue("always"),
-    read = read_csv(file = !!.x)
-  ),
-  
   
   # Download files from Google Drive ----------------------------------------
   
@@ -316,378 +352,443 @@ config_targets <- list(
   ), 
   
   # CharacteristicNames by param
-  # Chl
-  tar_target(
-    name = p1_wqp_params_chl,
-    command = retrieve_data(target = "p1_wqp_params_chl",
-                            id_df = p2_chl_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$chl_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$chl_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
+  # # Chl
+  # tar_target(
+  #   name = p1_wqp_params_chl,
+  #   command = retrieve_data(target = "p1_wqp_params_chl",
+  #                           id_df = p2_chl_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$chl_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$chl_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # DOC
+  # tar_target(
+  #   name = p1_wqp_params_doc,
+  #   command = retrieve_data(target = "p1_wqp_params_doc",
+  #                           id_df = p2_doc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$doc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$doc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),  
+  # 
+  # # SDD
+  # tar_target(
+  #   name = p1_wqp_params_sdd,
+  #   command = retrieve_data(target = "p1_wqp_params_sdd",
+  #                           id_df = p2_sdd_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$sdd_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$sdd_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),  
+  # 
+  # # TSS
+  # tar_target(
+  #   name = p1_wqp_params_tss,
+  #   command = retrieve_data(target = "p1_wqp_params_tss",
+  #                           id_df = p2_tss_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$tss_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$tss_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),  
+  # 
+  # # CDOM
+  # tar_target(
+  #   name = p1_wqp_params_cdom,
+  #   command = retrieve_data(target = "p1_wqp_params_cdom",
+  #                           id_df = p2_cdom_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$cdom_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$cdom_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),  
+  # 
+  # # water color
+  # tar_target(
+  #   name = p1_wqp_params_wc,
+  #   command = retrieve_data(target = "p1_wqp_params_wc",
+  #                           id_df = p2_wc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$wc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$wc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ), 
   
-  # DOC
+  # Alkalinity
   tar_target(
-    name = p1_wqp_params_doc,
-    command = retrieve_data(target = "p1_wqp_params_doc",
-                            id_df = p2_doc_drive_ids,
+    name = p1_wqp_params_alk,
+    command = retrieve_data(target = "p1_wqp_params_alk",
+                            id_df = p2_alk_drive_ids,
                             local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$doc_use_stable, 
+                            stable = p0_harmonization_config$alk_use_stable, 
                             google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$doc_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),  
-  
-  # SDD
-  tar_target(
-    name = p1_wqp_params_sdd,
-    command = retrieve_data(target = "p1_wqp_params_sdd",
-                            id_df = p2_sdd_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$sdd_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$sdd_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),  
-  
-  # TSS
-  tar_target(
-    name = p1_wqp_params_tss,
-    command = retrieve_data(target = "p1_wqp_params_tss",
-                            id_df = p2_tss_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$tss_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$tss_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),  
-  
-  # CDOM
-  tar_target(
-    name = p1_wqp_params_cdom,
-    command = retrieve_data(target = "p1_wqp_params_cdom",
-                            id_df = p2_cdom_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$cdom_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$cdom_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),  
-  
-  # water color
-  tar_target(
-    name = p1_wqp_params_wc,
-    command = retrieve_data(target = "p1_wqp_params_wc",
-                            id_df = p2_wc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$wc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$wc_stable_date),
+                            stable_date = p0_harmonization_config$alk_stable_date),
     packages = c("tidyverse", "googledrive")
   ), 
   
+  
   # CharacteristicName x Parameter name crosswalk tables
-  # Chl
-  tar_target(
-    name = p1_char_names_crosswalk_chl,
-    command = retrieve_data(target = "p1_char_names_crosswalk_chl",
-                            id_df = p2_chl_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$chl_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$chl_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
+  # # Chl
+  # tar_target(
+  #   name = p1_char_names_crosswalk_chl,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_chl",
+  #                           id_df = p2_chl_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$chl_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$chl_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # DOC
+  # tar_target(
+  #   name = p1_char_names_crosswalk_doc,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_doc",
+  #                           id_df = p2_doc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$doc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$doc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # SDD
+  # tar_target(
+  #   name = p1_char_names_crosswalk_sdd,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_sdd",
+  #                           id_df = p2_sdd_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$sdd_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$sdd_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # TSS
+  # tar_target(
+  #   name = p1_char_names_crosswalk_tss,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_tss",
+  #                           id_df = p2_tss_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$tss_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$tss_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # CDOM
+  # tar_target(
+  #   name = p1_char_names_crosswalk_cdom,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_cdom",
+  #                           id_df = p2_cdom_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$cdom_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$cdom_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # water color
+  # tar_target(
+  #   name = p1_char_names_crosswalk_wc,
+  #   command = retrieve_data(target = "p1_char_names_crosswalk_wc",
+  #                           id_df = p2_wc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$wc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$wc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
   
-  # DOC
+  # Alkalinity 
   tar_target(
-    name = p1_char_names_crosswalk_doc,
-    command = retrieve_data(target = "p1_char_names_crosswalk_doc",
-                            id_df = p2_doc_drive_ids,
+    name = p1_char_names_crosswalk_alk,
+    command = retrieve_data(target = "p1_char_names_crosswalk_alk",
+                            id_df = p2_alk_drive_ids,
                             local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$doc_use_stable, 
+                            stable = p0_harmonization_config$alk_use_stable, 
                             google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$doc_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # SDD
-  tar_target(
-    name = p1_char_names_crosswalk_sdd,
-    command = retrieve_data(target = "p1_char_names_crosswalk_sdd",
-                            id_df = p2_sdd_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$sdd_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$sdd_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # TSS
-  tar_target(
-    name = p1_char_names_crosswalk_tss,
-    command = retrieve_data(target = "p1_char_names_crosswalk_tss",
-                            id_df = p2_tss_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$tss_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$tss_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # CDOM
-  tar_target(
-    name = p1_char_names_crosswalk_cdom,
-    command = retrieve_data(target = "p1_char_names_crosswalk_cdom",
-                            id_df = p2_cdom_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$cdom_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$cdom_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # water color
-  tar_target(
-    name = p1_char_names_crosswalk_wc,
-    command = retrieve_data(target = "p1_char_names_crosswalk_wc",
-                            id_df = p2_wc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$wc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$wc_stable_date),
+                            stable_date = p0_harmonization_config$alk_stable_date),
     packages = c("tidyverse", "googledrive")
   ),
   
   # Inventory info from WQP
-  # Chl
-  tar_target(
-    name = p1_wqp_inventory_aoi_chl,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_chl",
-                            id_df = p2_chl_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$chl_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$chl_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
+  # # Chl
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_chl,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_chl",
+  #                           id_df = p2_chl_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$chl_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$chl_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # DOC
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_doc,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_doc",
+  #                           id_df = p2_doc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$doc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$doc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # SDD
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_sdd,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_sdd",
+  #                           id_df = p2_sdd_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$sdd_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$sdd_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # TSS
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_tss,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_tss",
+  #                           id_df = p2_tss_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$tss_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$tss_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # CDOM
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_cdom,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_cdom",
+  #                           id_df = p2_cdom_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$cdom_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$cdom_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # water color
+  # tar_target(
+  #   name = p1_wqp_inventory_aoi_wc,
+  #   command = retrieve_data(target = "p1_wqp_inventory_aoi_wc",
+  #                           id_df = p2_wc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$wc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$wc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
   
-  # DOC
+  # Alkalinity
   tar_target(
-    name = p1_wqp_inventory_aoi_doc,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_doc",
-                            id_df = p2_doc_drive_ids,
+    name = p1_wqp_inventory_aoi_alk,
+    command = retrieve_data(target = "p1_wqp_inventory_aoi_alk",
+                            id_df = p2_alk_drive_ids,
                             local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$doc_use_stable, 
+                            stable = p0_harmonization_config$alk_use_stable, 
                             google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$doc_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # SDD
-  tar_target(
-    name = p1_wqp_inventory_aoi_sdd,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_sdd",
-                            id_df = p2_sdd_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$sdd_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$sdd_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # TSS
-  tar_target(
-    name = p1_wqp_inventory_aoi_tss,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_tss",
-                            id_df = p2_tss_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$tss_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$tss_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # CDOM
-  tar_target(
-    name = p1_wqp_inventory_aoi_cdom,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_cdom",
-                            id_df = p2_cdom_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$cdom_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$cdom_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # water color
-  tar_target(
-    name = p1_wqp_inventory_aoi_wc,
-    command = retrieve_data(target = "p1_wqp_inventory_aoi_wc",
-                            id_df = p2_wc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$wc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$wc_stable_date),
+                            stable_date = p0_harmonization_config$alk_stable_date),
     packages = c("tidyverse", "googledrive")
   ),
   
   # Site counts
-  # Chl
+  # # Chl
+  # tar_target(
+  #   name = p2_site_counts_chl,
+  #   command = retrieve_data(target = "p2_site_counts_chl",
+  #                           id_df = p2_chl_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$chl_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$chl_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # DOC
+  # tar_target(
+  #   name = p2_site_counts_doc,
+  #   command = retrieve_data(target = "p2_site_counts_doc",
+  #                           id_df = p2_doc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$doc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$doc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # SDD
+  # tar_target(
+  #   name = p2_site_counts_sdd,
+  #   command = retrieve_data(target = "p2_site_counts_sdd",
+  #                           id_df = p2_sdd_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$sdd_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$sdd_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # TSS
+  # tar_target(
+  #   name = p2_site_counts_tss,
+  #   command = retrieve_data(target = "p2_site_counts_tss",
+  #                           id_df = p2_tss_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$tss_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$tss_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # CDOM
+  # tar_target(
+  #   name = p2_site_counts_cdom,
+  #   command = retrieve_data(target = "p2_site_counts_cdom",
+  #                           id_df = p2_cdom_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$cdom_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$cdom_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  # # water color
+  # tar_target(
+  #   name = p2_site_counts_wc,
+  #   command = retrieve_data(target = "p2_site_counts_wc",
+  #                           id_df = p2_wc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           stable = p0_harmonization_config$wc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$wc_stable_date),
+  #   packages = c("tidyverse", "googledrive")
+  # ),
+  # 
+  
+  # Alkalinity 
   tar_target(
-    name = p2_site_counts_chl,
-    command = retrieve_data(target = "p2_site_counts_chl",
-                            id_df = p2_chl_drive_ids,
+    name = p2_site_counts_alk,
+    command = retrieve_data(target = "p2_site_counts_alk",
+                            id_df = p2_alk_drive_ids,
                             local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$chl_use_stable, 
+                            stable = p0_harmonization_config$alk_use_stable, 
                             google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$chl_stable_date),
+                            stable_date = p0_harmonization_config$alk_stable_date),
     packages = c("tidyverse", "googledrive")
   ),
   
-  # DOC
-  tar_target(
-    name = p2_site_counts_doc,
-    command = retrieve_data(target = "p2_site_counts_doc",
-                            id_df = p2_doc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$doc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$doc_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # SDD
-  tar_target(
-    name = p2_site_counts_sdd,
-    command = retrieve_data(target = "p2_site_counts_sdd",
-                            id_df = p2_sdd_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$sdd_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$sdd_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # TSS
-  tar_target(
-    name = p2_site_counts_tss,
-    command = retrieve_data(target = "p2_site_counts_tss",
-                            id_df = p2_tss_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$tss_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$tss_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # CDOM
-  tar_target(
-    name = p2_site_counts_cdom,
-    command = retrieve_data(target = "p2_site_counts_cdom",
-                            id_df = p2_cdom_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$cdom_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$cdom_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
-  
-  # water color
-  tar_target(
-    name = p2_site_counts_wc,
-    command = retrieve_data(target = "p2_site_counts_wc",
-                            id_df = p2_wc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            stable = p0_harmonization_config$wc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$wc_stable_date),
-    packages = c("tidyverse", "googledrive")
-  ),
   
   # Data from WQP
   # Chl
-  tar_target(
-    name = p2_wqp_data_aoi_chl,
-    command = retrieve_data(target = "p2_wqp_data_aoi_chl_anon",
-                            id_df = p2_chl_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            file_type = ".feather",
-                            stable = p0_harmonization_config$chl_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$chl_stable_date),
-    packages = c("tidyverse", "googledrive", "feather"),
-    format = "feather"
-  ),
+  # tar_target(
+  #   name = p2_wqp_data_aoi_chl,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_chl_anon",
+  #                           id_df = p2_chl_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$chl_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$chl_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
+  # 
+  # # DOC
+  # tar_target(
+  #   name = p2_wqp_data_aoi_doc,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_doc_anon",
+  #                           id_df = p2_doc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$doc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$doc_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
+  # 
+  # # SDD
+  # tar_target(
+  #   name = p2_wqp_data_aoi_sdd,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_sdd_anon",
+  #                           id_df = p2_sdd_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$sdd_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$sdd_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
+  # 
+  # # TSS
+  # tar_target(
+  #   name = p2_wqp_data_aoi_tss,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_tss_anon",
+  #                           id_df = p2_tss_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$tss_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$tss_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
+  # 
+  # # CDOM
+  # tar_target(
+  #   name = p2_wqp_data_aoi_cdom,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_cdom_anon",
+  #                           id_df = p2_cdom_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$cdom_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$cdom_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
+  # 
+  # # water color
+  # tar_target(
+  #   name = p2_wqp_data_aoi_wc,
+  #   command = retrieve_data(target = "p2_wqp_data_aoi_wc_anon",
+  #                           id_df = p2_wc_drive_ids,
+  #                           local_folder = "3_harmonize/in",
+  #                           file_type = ".feather",
+  #                           stable = p0_harmonization_config$wc_use_stable, 
+  #                           google_email = p0_harmonization_config$google_email,
+  #                           stable_date = p0_harmonization_config$wc_stable_date),
+  #   packages = c("tidyverse", "googledrive", "feather"),
+  #   format = "feather"
+  # ),
   
-  # DOC
+  # Alkalinity
   tar_target(
-    name = p2_wqp_data_aoi_doc,
-    command = retrieve_data(target = "p2_wqp_data_aoi_doc_anon",
-                            id_df = p2_doc_drive_ids,
+    name = p2_wqp_data_aoi_alk,
+    command = retrieve_data(target = "p2_wqp_data_aoi_alk_anon",
+                            id_df = p2_alk_drive_ids,
                             local_folder = "3_harmonize/in",
                             file_type = ".feather",
-                            stable = p0_harmonization_config$doc_use_stable, 
+                            stable = p0_harmonization_config$alk_use_stable, 
                             google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$doc_stable_date),
-    packages = c("tidyverse", "googledrive", "feather"),
-    format = "feather"
-  ),
-  
-  # SDD
-  tar_target(
-    name = p2_wqp_data_aoi_sdd,
-    command = retrieve_data(target = "p2_wqp_data_aoi_sdd_anon",
-                            id_df = p2_sdd_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            file_type = ".feather",
-                            stable = p0_harmonization_config$sdd_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$sdd_stable_date),
-    packages = c("tidyverse", "googledrive", "feather"),
-    format = "feather"
-  ),
-  
-  # TSS
-  tar_target(
-    name = p2_wqp_data_aoi_tss,
-    command = retrieve_data(target = "p2_wqp_data_aoi_tss_anon",
-                            id_df = p2_tss_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            file_type = ".feather",
-                            stable = p0_harmonization_config$tss_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$tss_stable_date),
-    packages = c("tidyverse", "googledrive", "feather"),
-    format = "feather"
-  ),
-  
-  # CDOM
-  tar_target(
-    name = p2_wqp_data_aoi_cdom,
-    command = retrieve_data(target = "p2_wqp_data_aoi_cdom_anon",
-                            id_df = p2_cdom_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            file_type = ".feather",
-                            stable = p0_harmonization_config$cdom_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$cdom_stable_date),
-    packages = c("tidyverse", "googledrive", "feather"),
-    format = "feather"
-  ),
-  
-  # water color
-  tar_target(
-    name = p2_wqp_data_aoi_wc,
-    command = retrieve_data(target = "p2_wqp_data_aoi_wc_anon",
-                            id_df = p2_wc_drive_ids,
-                            local_folder = "3_harmonize/in",
-                            file_type = ".feather",
-                            stable = p0_harmonization_config$wc_use_stable, 
-                            google_email = p0_harmonization_config$google_email,
-                            stable_date = p0_harmonization_config$wc_stable_date),
+                            stable_date = p0_harmonization_config$alk_stable_date),
     packages = c("tidyverse", "googledrive", "feather"),
     format = "feather"
   )
@@ -704,4 +805,5 @@ c(config_targets,
   p3_tss_targets_list,
   p3_cdom_targets_list,
   p3_wc_targets_list,
+  p3_alk_targets_list,
   bookdown_targets_list)

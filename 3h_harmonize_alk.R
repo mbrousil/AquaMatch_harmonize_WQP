@@ -1,4 +1,4 @@
-# True color specific targets list for the harmonization step
+# Alkalinity specific targets list for the harmonization step
 
 p3_alk_targets_list <- list(
   
@@ -74,39 +74,39 @@ p3_alk_targets_list <- list(
   ),
   
   # Record of rows that were dropped early in harmonization for not being part
-  # of True Color params of interest
+  # of Alkalinity params of interest
   tar_file_read(
     name = p3_alk_param_change_table,
-    command = p3_alk_harmonized$wc_param_change_table_path,
+    command = p3_alk_harmonized$alk_param_change_table_path,
     read = read_csv(file = !!.x)
   ),
   
   tar_file_read(
     name = p3_alk_tiering_record,
-    command = p3_alk_harmonized$wc_tiering_record_path,
+    command = p3_alk_harmonized$alk_tiering_record_path,
     read = read_csv(file = !!.x)
   ),
   
-  # Harmonized True Color data containing grouping IDs for simultaneous
+  # Harmonized Alkalinity data containing grouping IDs for simultaneous
   # records, but not aggregated
   tar_file_read(
     name = p3_alk_preagg_grouped,
-    command = p3_alk_harmonized$wc_grouped_preagg_path,
+    command = p3_alk_harmonized$alk_grouped_preagg_path,
     read = read_feather(path = !!.x),
     packages = "feather"),
   
-  # Harmonized True Color data after simultaneous record aggregation (i.e.,
+  # Harmonized Alkalinity data after simultaneous record aggregation (i.e.,
   # final product)
   tar_file_read(
     name = p3_alk_agg_harmonized,
-    command = p3_alk_harmonized$wc_harmonized_path,
+    command = p3_alk_harmonized$alk_harmonized_path,
     read = read_csv(file = !!.x)),
   
   # Create a copy of the csv in feather format
   tar_file_read(
     name = p3_alk_agg_harmonized_feather,
     command = {
-      out_path <- gsub(x = p3_alk_harmonized$wc_harmonized_path,
+      out_path <- gsub(x = p3_alk_harmonized$alk_harmonized_path,
                        pattern = ".csv",
                        replacement = ".feather")
       
@@ -126,9 +126,9 @@ p3_alk_targets_list <- list(
       p0_check_alk_drive
       export_single_file(target = p3_alk_agg_harmonized_feather,
                          drive_path = p0_alk_output_path,
-                         stable = p0_harmonization_config$wc_use_stable,
+                         stable = p0_harmonization_config$alk_use_stable,
                          google_email = p0_harmonization_config$google_email,
-                         date_stamp = p0_harmonization_config$wc_stable_date)
+                         date_stamp = p0_harmonization_config$alk_stable_date)
     },
     packages = c("tidyverse", "googledrive"),
     error = "stop"
@@ -142,11 +142,11 @@ p3_alk_targets_list <- list(
     name = p3_alk_harmonized_site_info,
     command = {
       # Pull and clean data
-      wc_sites <- get_site_info(dataset = p3_alk_preagg_grouped)
+      alk_sites <- get_site_info(dataset = p3_alk_preagg_grouped)
       
-      out_path <- "3_harmonize/out/wc_harmonized_site_info.feather"
+      out_path <- "3_harmonize/out/alk_harmonized_site_info.feather"
       
-      wc_sites %>%
+      alk_sites %>%
         write_feather(path = out_path)
       
       out_path
@@ -162,9 +162,9 @@ p3_alk_targets_list <- list(
       p0_check_alk_drive
       export_single_file(target = p3_alk_harmonized_site_info,
                          drive_path = p0_alk_output_path,
-                         stable = p0_harmonization_config$wc_use_stable,
+                         stable = p0_harmonization_config$alk_use_stable,
                          google_email = p0_harmonization_config$google_email,
-                         date_stamp = p0_harmonization_config$wc_stable_date)
+                         date_stamp = p0_harmonization_config$alk_stable_date)
     },
     packages = c("tidyverse", "googledrive"),
     error = "stop"
@@ -181,7 +181,7 @@ p3_alk_targets_list <- list(
     name = p3_alk_drive_ids,
     command = get_file_ids(google_email = p0_harmonization_config$google_email,
                            drive_folder = p0_alk_output_path,
-                           file_path = "3_harmonize/out/wc_drive_ids.csv",
+                           file_path = "3_harmonize/out/alk_drive_ids.csv",
                            depend = p3_alk_site_info_drive_file
     ),
     read = read_csv(file = !!.x),

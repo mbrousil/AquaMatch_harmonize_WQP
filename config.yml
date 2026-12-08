@@ -41,7 +41,7 @@ use_stable:
   google_email: ""
   download_repo_directory: "../AquaMatch_download_WQP_alk/"
   alk_use_stable: TRUE
-  alk_stable_date: "20260617" #YYYYMMDD format
+  alk_stable_date: "20261207" #YYYYMMDD format
   chl_use_stable: TRUE
   chl_stable_date: "20240701" #YYYYMMDD format
   doc_use_stable: TRUE
@@ -63,7 +63,7 @@ admin_update:
   google_email: "therossyndicate@gmail.com"
   download_repo_directory: "../AquaMatch_download_WQP_alk/"
   alk_use_stable: TRUE
-  alk_stable_date: "20260617" #YYYYMMDD format
+  alk_stable_date: "20261207" #YYYYMMDD format
   cdom_use_stable: TRUE
   cdom_stable_date: "20251211" #YYYYMMDD format
   chl_use_stable: TRUE

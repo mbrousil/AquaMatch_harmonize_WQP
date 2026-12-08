@@ -274,14 +274,14 @@ config_targets <- list(
   
   # Google Drive IDs of exported files from the download pipeline
   
-  # tar_file_read(
-  #   name = p2_general_drive_ids,
-  #   command = paste0(p0_AquaMatch_download_WQP_directory,
-  #                    "2_download/out/general_drive_ids.csv"),
-  #   cue = tar_cue("always"),
-  #   read = read_csv(file = !!.x)
-  # ),
-  # 
+  tar_file_read(
+    name = p2_general_drive_ids,
+    command = paste0(p0_AquaMatch_download_WQP_directory,
+                     "2_download/out/general_drive_ids.csv"),
+    cue = tar_cue("always"),
+    read = read_csv(file = !!.x)
+  ),
+  
   # tar_file_read(
   #   name = p2_chl_drive_ids,
   #   command = paste0(p0_AquaMatch_download_WQP_directory,

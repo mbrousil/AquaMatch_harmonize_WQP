@@ -1,0 +1,4 @@
+reason,short_reason,number_dropped,n_rows,order,step
+Starting dataset,Start,0,3859757,0,alkalinity pre-harmonization
+Removed missing results,Remove missing,51409,3808348,1,alkalinity pre-harmonization
+Keep only status = accepted/final/historical/validated/preliminary/NA,Finalized statuses,61202,3747146,2,alkalinity pre-harmonization

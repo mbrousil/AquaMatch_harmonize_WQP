@@ -66,55 +66,28 @@ harmonize_alk <- function(raw_alk, p_codes){
     ) %>%
     # Add an index to control for cases where there's not enough identifying info
     # to track a unique record
-    rowid_to_column(., "index") %>%
-    # Remove unrelated pcode (and keep NAs)
-    filter(USGSPCode != "70516" | is.na(USGSPCode)) %>%
-    # Use the parameter column to reassign based on p-code where necessary.
-    mutate(
-      parameter = case_when(
-        # USGS P Codes for alkalinity
-        USGSPCode == "80" ~ "True color",
-        USGSPCode == "81" ~ "Apparent color",
-        # Handle leftovers
-        .default = CharacteristicName
-      )
-    )
-  
-  alk_param_changes <- alk_narrowed %>%
-    filter(alk_narrowed$parameter != alk_narrowed$CharacteristicName) %>%
-    count(CharacteristicName, parameter) %>%
-    rename(CharacteristicName_old = CharacteristicName,
-           parameter_new = parameter)
-  
-  param_change_table_out_path <- "3_harmonize/out/alk_param_changes_table.csv"
-  
-  write_csv(x = alk_param_changes,
-            file = param_change_table_out_path)  
-  
-  if(any(is.na(alk_narrowed$parameter))){
-    cli_abort("Unexpected values generated when classifying parameters by CharacteristicName.")
-  }
+    rowid_to_column(., "index")
   
   # Catch up to naming that follows
   alk <- alk_narrowed
   
   # Produce a bar chart of the current parameter counts
-  stack_param_chart <- alk %>%
-    count(parameter) %>% 
+  stack_char_chart <- alk %>%
+    count(CharacteristicName) %>% 
     # Alpha order
-    arrange(desc(parameter)) %>%
+    arrange(desc(CharacteristicName)) %>%
     # Cumulative (i.e., stacked) position of the labels, using midpoint of each
     # bar
     mutate(cume_pos = cumsum(n) - n / 2) %>%
     ggplot(aes(x = 1, y = n)) +
-    geom_bar(aes(fill = parameter),
+    geom_bar(aes(fill = CharacteristicName),
              color = "black", position = "stack", stat = "identity",
              alpha = 0.85) +
     # Align right
     geom_text_repel(
       aes(
         # Include row counts
-        label = paste0(parameter, ": n = ", comma(n)),
+        label = paste0(CharacteristicName, ": n = ", comma(n)),
         y = cume_pos),
       hjust = 0,
       force_pull = 0,
@@ -134,8 +107,8 @@ harmonize_alk <- function(raw_alk, p_codes){
       axis.text.x = element_blank(),
       axis.ticks.x = element_blank())
   
-  ggsave(filename = "3_harmonize/out/alk_stacked_param_names.png",
-         plot = stack_param_chart, width = 6.5, height = 7.5, units = "in", device = "png")
+  ggsave(filename = "3_harmonize/out/alk_stacked_char_names.png",
+         plot = stack_char_chart, width = 6.5, height = 7.5, units = "in", device = "png")
   
   # Record info on any dropped rows  
   dropped_media <- tibble(
@@ -433,13 +406,11 @@ harmonize_alk <- function(raw_alk, p_codes){
   
   # At this point we've processed MDLs, approximate values, and values containing
   # symbols like ">". If there are still remaining NAs in the numeric measurement
-  # column then it's time to drop them, unless they are slopes.
+  # column then it's time to drop them.
   
   alk_no_na <- alk_harmonized_values %>%
     filter(
-      !is.na(harmonized_value),
-      # Some negative values can be introduced by the previous NA parsing steps:
-      harmonized_value >= 0
+      !is.na(harmonized_value)
     )
   
   dropped_na <- tibble(

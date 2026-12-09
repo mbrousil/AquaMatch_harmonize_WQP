@@ -32,6 +32,9 @@ bookdown_targets_list <- list(
   tar_file(wc_harmonization_rmd,
            "bookdown_raw/09_wc_harmonization.Rmd"),
   
+  tar_file(alk_harmonization_rmd,
+           "bookdown_raw/10_alk_harmonization.Rmd"),
+  
   tar_file(notes_rmd,
            "bookdown_raw/notes.Rmd"),
   
@@ -64,7 +67,8 @@ bookdown_targets_list <- list(
           # p2_site_counts_sdd,
           # p2_site_counts_tss,
           # p2_site_counts_cdom,
-          p2_site_counts_wc
+          # p2_site_counts_wc,
+          p2_site_counts_alk
         ),
         global_grid = p1_global_grid,
         yaml_contents = list(
@@ -73,7 +77,8 @@ bookdown_targets_list <- list(
           # sdd = p1_wqp_params_sdd$sdd,
           # tss = p1_wqp_params_tss$tss,
           # cdom = p1_wqp_params_cdom$cdom,
-          wc = p1_wqp_params_wc$water_color
+          # wc = p1_wqp_params_wc$water_color,
+          alk = p1_wqp_params_alk$alkalinity
         )),
       output_file = "02_download",
       output_dir = "chapters") %>%
@@ -170,16 +175,33 @@ bookdown_targets_list <- list(
   #                "rmarkdown", "scales")
   # ),
   
+  # tar_target(
+  #   wc_harmonization_report,
+  #   render(
+  #     wc_harmonization_rmd,
+  #     params = list(
+  #       documented_drops = p3_documented_drops,
+  #       wc_chars = p1_wqp_params_wc$water_color,
+  #       tiering_record = p3_wc_tiering_record,
+  #       param_change_table = p3_wc_param_change_table),
+  #     output_file = "09_wc_harmonization",
+  #     output_dir = "chapters") %>%
+  #     change_ext(inext = "md", outext = "Rmd"),
+  #   format = "file",
+  #   packages = c("tidyverse", "bookdown", "ggrepel", "viridis", "kableExtra",
+  #                "rmarkdown", "scales")
+  # ),
+  
   tar_target(
-    wc_harmonization_report,
+    alk_harmonization_report,
     render(
-      wc_harmonization_rmd,
+      alk_harmonization_rmd,
       params = list(
         documented_drops = p3_documented_drops,
-        wc_chars = p1_wqp_params_wc$water_color,
-        tiering_record = p3_wc_tiering_record,
-        param_change_table = p3_wc_param_change_table),
-      output_file = "09_wc_harmonization",
+        alk_chars = p1_wqp_params_alk$alkalinity,
+        tiering_record = p3_alk_tiering_record,
+        param_change_table = p3_alk_param_change_table),
+      output_file = "10_alk_harmonization",
       output_dir = "chapters") %>%
       change_ext(inext = "md", outext = "Rmd"),
     format = "file",

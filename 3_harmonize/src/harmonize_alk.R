@@ -430,16 +430,20 @@ harmonize_alk <- function(raw_alk, p_codes){
   
   # Harmonize value units ---------------------------------------------------
   
-  # Matchup table for expected alkalinity units in the dataset
+  # Matchup table for expected alkalinity units in the dataset. 
   unit_conversion_table <- tribble(
     ~ResultMeasure.MeasureUnitCode, ~conversion,
-    # Assume these are the same: Platinum-Cobalt Units (PCU)
-    "PCU",                                1,
-    "CU",                                 1, 
-    "pt",                                 1,
-    # Others to keep
-    "ADMI value",                         1,
-    "None",                               1
+    "mg/L",                                1,
+    "mg/l CaCO3",                          1, 
+    "mg/l",                                1,
+    "mg/l CaCO3*^",                        1,
+    "ueq/L",                               0.05004,
+    "meq/L",                               50.04,
+    "ug/L",                                0.001,
+    "ug/l",                                0.001,
+    "ppm",                                 1,
+    "ppb",                                 0.001,
+    "None",                                1
   )
   
   # Export a record of unit conversions
@@ -448,8 +452,66 @@ harmonize_alk <- function(raw_alk, p_codes){
   write_csv(x = unit_conversion_table,
             file = unit_table_out_path)
   
-  # Do the conversion
-  converted_units_alk <- alk_no_na %>%
+  # A table to fill units based on p-codes in ResultCommentText
+  p_code_units <- tribble(
+    ~detected_code, ~unit_fill,
+    "00409",        "ueq/L",
+    "00410",        "mg/L CaCO3",
+    "00411",        "mg/L",
+    "00413",        "mg/L CaCO3",
+    "00415",        "mg/L",
+    "00416",        "mg/L CaCO3",
+    "00419",        "mg/L CaCO3",
+    "00420",        "mg/L CaCO3",
+    "00421",        "mg/L CaCO3",
+    "00425",        "mg/L CaCO3",
+    "00430",        "mg/L CaCO3",
+    "00431",        "mg/L CaCO3",
+    "00440",        "mg/L HCO3",
+    "00450",        "mg/L HCO3",
+    "00451",        "mg/L HCO3",
+    "N39086",       "mg/L CaCO3",
+    "N90410",       "mg/L CaCO3",
+    "N29801",       "mg/L CaCO3",
+    "N29802",       "mg/L CaCO3",
+    "N00410",       "mg/L CaCO3",
+    "29805",        "mg/L HCO3",
+    "50424",        "ug/L",
+    "61765",        "ueq/L"
+  )
+  
+  # Back fill missing units based on DetectionQuantitationLimitMeasure.MeasureUnitCode
+  alk_backfilled_units <- alk_no_na %>%
+    mutate(
+      detected_code = if_else(
+        # If there's a mention of parameter code in the ResultCommentText...
+        condition = grepl(pattern = "parameter code", x = ResultCommentText,
+                          ignore.case = TRUE),
+        # Then extract the 5-digit code. It might start with an "N".
+        true = str_extract(string = ResultCommentText,
+                           pattern = "[0-9]{5}|N[0-9]{5}"),
+        # Otherwise fill with NA
+        false = NA_character_
+      )
+    ) %>%
+    # Combine with p code units (mostly taken from mentions in ResultCommentText)
+    left_join(
+      x = .,
+      y = p_code_units,
+      by = c("detected_code")
+    ) %>%
+    mutate(
+      # Go with unit_fill over harmonized_units. Sensitivity seems higher
+      harmonized_units = if_else(
+        condition = !is.na(unit_fill),
+        true = unit_fill,
+        false = harmonized_units
+      )
+    )
+  
+  
+  # Where possible convert to shared units
+  converted_units_alk <- alk_backfilled_units %>%
     inner_join(x = .,
                y = unit_conversion_table,
                by = "ResultMeasure.MeasureUnitCode") %>%
@@ -972,7 +1034,7 @@ harmonize_alk <- function(raw_alk, p_codes){
         .default = 0
       )
     )
-      
+  
   # Export a record of flag counts
   misc_flag_table_out_path <- "3_harmonize/out/alk_misc_flag_table.csv"
   

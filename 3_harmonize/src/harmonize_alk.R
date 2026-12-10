@@ -245,9 +245,11 @@ harmonize_alk <- function(raw_alk, p_codes){
                                           pattern = c("\\<"="", "\\*" = "", "\\=" = "" )),
                     no = NA)
       ),
-      # preserve the units if they are provided:
-      mdl_units = ifelse(!is.na(mdl_vals), 
-                         DetectionQuantitationLimitMeasure.MeasureUnitCode, 
+      # preserve the units if they are provided. For "<N" strings the number is
+      # in the result's unit, so fall back to it when the DL unit is missing:
+      mdl_units = ifelse(!is.na(mdl_vals),
+                         coalesce(DetectionQuantitationLimitMeasure.MeasureUnitCode,
+                                  ResultMeasure.MeasureUnitCode),
                          ResultMeasure.MeasureUnitCode),
       half = as.numeric(mdl_vals) / 2)
   
@@ -430,29 +432,7 @@ harmonize_alk <- function(raw_alk, p_codes){
   
   # Harmonize value units ---------------------------------------------------
   
-  # Matchup table for expected alkalinity units in the dataset. 
-  unit_conversion_table <- tribble(
-    ~ResultMeasure.MeasureUnitCode, ~conversion,
-    "mg/L",                                1,
-    "mg/l CaCO3",                          1, 
-    "mg/l",                                1,
-    "mg/l CaCO3*^",                        1,
-    "ueq/L",                               0.05004,
-    "meq/L",                               50.04,
-    "ug/L",                                0.001,
-    "ug/l",                                0.001,
-    "ppm",                                 1,
-    "ppb",                                 0.001,
-    "None",                                1
-  )
-  
-  # Export a record of unit conversions
-  unit_table_out_path <- "3_harmonize/out/alk_unit_table.csv"
-  
-  write_csv(x = unit_conversion_table,
-            file = unit_table_out_path)
-  
-  # A table to fill units based on p-codes in ResultCommentText
+  # A table to fill units based on p-codes/info in ResultCommentText
   p_code_units <- tribble(
     ~detected_code, ~unit_fill,
     "00409",        "ueq/L",
@@ -480,8 +460,11 @@ harmonize_alk <- function(raw_alk, p_codes){
     "61765",        "ueq/L"
   )
   
-  # Back fill missing units based on DetectionQuantitationLimitMeasure.MeasureUnitCode
+  # Refine vague units using two kinds of evidence: p-codes mentioned in
+  # ResultCommentText, or direct mentions of CaCO3 in ResultCommentText or
+  # ResultAnalyticalMethod.MethodName
   alk_backfilled_units <- alk_no_na %>%
+    # P-code mention:
     mutate(
       detected_code = if_else(
         # If there's a mention of parameter code in the ResultCommentText...
@@ -492,6 +475,16 @@ harmonize_alk <- function(raw_alk, p_codes){
                            pattern = "[0-9]{5}|N[0-9]{5}"),
         # Otherwise fill with NA
         false = NA_character_
+      ),
+      # Direct CaCO3 mention. "added CaCO3" describes a method step, not the
+      # reporting basis, so it is excluded
+      caco3_text = coalesce(
+        (grepl(pattern = "CaCO3", x = ResultCommentText, ignore.case = TRUE) &
+           !grepl(pattern = "added CaCO3", x = ResultCommentText,
+                  ignore.case = TRUE)) |
+          grepl(pattern = "CaCO3", x = ResultAnalyticalMethod.MethodName,
+                ignore.case = TRUE),
+        FALSE
       )
     ) %>%
     # Combine with p code units (mostly taken from mentions in ResultCommentText)
@@ -501,51 +494,87 @@ harmonize_alk <- function(raw_alk, p_codes){
       by = c("detected_code")
     ) %>%
     mutate(
-      # Go with unit_fill over harmonized_units. Sensitivity seems higher
-      harmonized_units = if_else(
-        condition = !is.na(unit_fill),
-        true = unit_fill,
-        false = harmonized_units
+      harmonized_units = case_when(
+        # p-code evidence takes precedence over harmonized_units. Sensitivity
+        # seems higher, but if more specific with CaCO3 already then keep that.
+        !is.na(unit_fill) & !grepl(pattern = "CaCO3", x = harmonized_units) ~ unit_fill,
+        # Generic mg/L with a direct CaCO3 mention
+        caco3_text & harmonized_units %in% c("mg/L", "mg/l") ~ "mg/L CaCO3",
+        .default = harmonized_units
       )
     )
   
+  # Matchup table for expected alkalinity units in the dataset based on the contents
+  # of alk_backfilled_units
+  unit_conversion_table <- tibble::tribble(
+    ~ResultMeasure.MeasureUnitCode, ~harmonized_units, ~conversion, ~new_harmonized_units,
+    "mg/L",                         "mg/L",            1,           "mg/L",
+    "mg/l CaCO3",                   "mg/l CaCO3",      1,           "mg/L CaCO3",
+    "mg/l",                         "mg/l",            1,           "mg/L",
+    "ueq/L",                        "ueq/L",           0.05004,     "mg/L",
+    "mg/l CaCO3*^",                 "mg/l CaCO3*^",    1,           "mg/L CaCO3",
+    "ug/L",                         "ug/L",            0.001,       "mg/L",
+    "mg/L",                         "mg/L CaCO3",      1,           "mg/L CaCO3",
+    "mg/l",                         "mg/L CaCO3",      1,           "mg/L CaCO3",
+    NA_character_,                  "mg/L",            1,           "mg/L",
+    "ppm",                          "ppm",             1,           "mg/L",
+    "mg/L",                         "mg/L HCO3",       1,           "mg/L HCO3",
+    NA_character_,                  "mg/l",            1,           "mg/L",
+    NA_character_,                  "mg/l CaCO3",      1,           "mg/L CaCO3",
+    # Most records with these units will be dropped later on
+    "None",                         "None",            1,           "None",
+    "mg/l CaCO3*^",                 "mg/L",            1,           "mg/L CaCO3",
+    "ug/l",                         "ug/l",            0.001,       "mg/L",
+    NA_character_,                  "mg/L CaCO3",      1,           "mg/L CaCO3",
+    "ppb",                          "ppb",             0.001,       "mg/L",
+    "meq/L",                        "meq/L",           50.04,       "mg/L",
+    NA_character_,                  "ug/L",            0.001,       "mg/L",
+    NA_character_,                  "ueq/L",           0.05004,     "mg/L",
+    "mg/L",                         "ug/L",            0.001,       "mg/L",
+    NA_character_,                  "ppm",             1,           "mg/L",
+    NA_character_,                  NA_character_,     1,           NA_character_
+  )
+  
+  # Export a record of unit conversions
+  unit_table_out_path <- "3_harmonize/out/alk_unit_table.csv"
+  
+  write_csv(x = unit_conversion_table,
+            file = unit_table_out_path)
   
   # Where possible convert to shared units
   converted_units_alk <- alk_backfilled_units %>%
     inner_join(x = .,
                y = unit_conversion_table,
-               by = "ResultMeasure.MeasureUnitCode") %>%
+               by = c("ResultMeasure.MeasureUnitCode", "harmonized_units")) %>%
     mutate(
       harmonized_value = harmonized_value * conversion,
-      harmonized_units = case_when(
-        # Assume these are the same: Platinum-Cobalt Units (PCU)
-        ResultMeasure.MeasureUnitCode %in% c("PCU", "CU", "pt") ~ "PCU",
-        # ADMI
-        ResultMeasure.MeasureUnitCode == "ADMI value" ~ "ADMI value",
-        # Other
-        ResultMeasure.MeasureUnitCode == "None" ~ "None",
-        .default = "Unexpected")
+      harmonized_units = new_harmonized_units
     )
   
-  # Check for unexpected units in the "harmonized_units" column
-  if ("Unexpected" %in% converted_units_alk$harmonized_units) {
-    cli_abort("alkalinity unit harmonization has encountered an {cli::col_red('unexpected unit')}.")
+  # Plot and export unit pairs that didn't make it through joining. Uses the
+  # same two keys as the join so the pie matches the dropped-row count.
+  dropped_units <- alk_backfilled_units %>%
+    anti_join(x = .,
+              y = unit_conversion_table,
+              by = c("ResultMeasure.MeasureUnitCode", "harmonized_units")) %>%
+    count(ResultMeasure.MeasureUnitCode, harmonized_units, name = "record_count") %>%
+    # plot_unit_pie() labels by ResultMeasure.MeasureUnitCode, so show the
+    # pair when the two columns differ
+    mutate(
+      ResultMeasure.MeasureUnitCode = if_else(
+        coalesce(ResultMeasure.MeasureUnitCode == harmonized_units, FALSE),
+        ResultMeasure.MeasureUnitCode,
+        paste0(coalesce(ResultMeasure.MeasureUnitCode, "NA"), " | ",
+               coalesce(harmonized_units, "NA"))
+      ))
+  
+  if (nrow(dropped_units) > 0) {
+    ggsave(filename = "3_harmonize/out/alk_unit_drop_pie.png",
+           plot = plot_unit_pie(dropped_units),
+           width = 6, height = 6, units = "in", device = "png")
   }
   
-  
-  # Plot and export unit codes that didn't make it through joining
-  tryCatch({
-    alk_no_na %>%
-      anti_join(x = .,
-                y = unit_conversion_table,
-                by = "ResultMeasure.MeasureUnitCode")  %>%
-      count(ResultMeasure.MeasureUnitCode, name = "record_count") %>%
-      plot_unit_pie() %>%
-      ggsave(filename = "3_harmonize/out/alk_unit_drop_pie.png",
-             plot = .,
-             width = 6, height = 6, units = "in", device = "png")
-  }, error = function(e) NULL
-  )
+  rm(dropped_units)
   
   # How many records removed due to limits on values?
   print(
@@ -807,8 +836,10 @@ harmonize_alk <- function(raw_alk, p_codes){
   
   # Before creating tiers remove records that have clearly unrelated or unreliable
   # data based on their method.
-  unrelated_text <- paste0(c("2320", "alkalin", "Bicinchoninate"),
+  unrelated_text <- paste0(c(),
                            collapse = "|")
+  # Specific to the ResultAnalyticalMethod.MethodIdentifier column
+  unrelated_identifier <- "3125"
   
   alk_relevant <- flagged_depth_alk %>%
     filter(

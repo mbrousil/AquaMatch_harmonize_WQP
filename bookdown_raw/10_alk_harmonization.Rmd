@@ -601,7 +601,7 @@ read_csv("../3_harmonize/out/wc_unit_table.csv") %>%
 <br>
 
 
-Below is a pie chart that breaks down the different unit codes that were dropped in the unit harmonization process, and how many records were lost with each code. **(Note that if there is no pie chart below that is because no unit codes were dropped).**
+Below is a pie chart that breaks down the different unit codes that were dropped in the unit harmonization process, and how many records were lost with each code. Unit codes with a " | " between two different units indicate that there were unresolved unit conflicts within the record (e.g., one column had NA units and another was mg). **(Note that if there is no pie chart below that is because no unit codes were dropped).**
 
 <br>
 

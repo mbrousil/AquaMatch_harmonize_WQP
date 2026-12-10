@@ -1,0 +1,25 @@
+ResultMeasure.MeasureUnitCode,harmonized_units,conversion,new_harmonized_units
+mg/L,mg/L,1,mg/L
+mg/l CaCO3,mg/l CaCO3,1,mg/L CaCO3
+mg/l,mg/l,1,mg/L
+ueq/L,ueq/L,0.05004,mg/L
+mg/l CaCO3*^,mg/l CaCO3*^,1,mg/L CaCO3
+ug/L,ug/L,0.001,mg/L
+mg/L,mg/L CaCO3,1,mg/L CaCO3
+mg/l,mg/L CaCO3,1,mg/L CaCO3
+NA,mg/L,1,mg/L
+ppm,ppm,1,mg/L
+mg/L,mg/L HCO3,1,mg/L HCO3
+NA,mg/l,1,mg/L
+NA,mg/l CaCO3,1,mg/L CaCO3
+None,None,1,None
+mg/l CaCO3*^,mg/L,1,mg/L CaCO3
+ug/l,ug/l,0.001,mg/L
+NA,mg/L CaCO3,1,mg/L CaCO3
+ppb,ppb,0.001,mg/L
+meq/L,meq/L,50.04,mg/L
+NA,ug/L,0.001,mg/L
+NA,ueq/L,0.05004,mg/L
+mg/L,ug/L,0.001,mg/L
+NA,ppm,1,mg/L
+NA,NA,1,NA

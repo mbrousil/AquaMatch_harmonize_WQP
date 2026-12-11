@@ -836,20 +836,25 @@ harmonize_alk <- function(raw_alk, p_codes){
   
   # Before creating tiers remove records that have clearly unrelated or unreliable
   # data based on their method.
-  unrelated_text <- paste0(c(),
-                           collapse = "|")
-  # Specific to the ResultAnalyticalMethod.MethodIdentifier column
-  unrelated_identifier <- "3125"
+  unrelated_text <- paste0(
+    c(
+      "200\\.7", "4500", "10200", "5210", "5310", "EPA 300", "EPA 600", "EPA 821",
+      "metals", "2340", "2310", "3220", "6010", "160\\.2", "350\\.1", "2130",
+      "nitrite", "nitrate", "nitrogen", "phosphorus", "E1706", "9222", "Platinum", "Cobalt",
+      "110\\.2", "9223", "2540", "E1415", "2002\\.0", "silica", "E1218", "300\\.1",
+      "total carbon\\b", "organic carbon", "carbon dioxide"
+    ),
+    collapse = "|"
+  )
   
   alk_relevant <- flagged_depth_alk %>%
-    filter(
-      !grepl(pattern = unrelated_text,
-             x = ResultAnalyticalMethod.MethodName,
-             ignore.case = TRUE),
-      # 1 row
-      (ResultSampleFractionText != "Acid Soluble") |
-        is.na(ResultSampleFractionText)
-    )
+    filter(!if_any(
+      c(ResultAnalyticalMethod.MethodName,
+        ResultAnalyticalMethod.MethodIdentifier),
+      \(x) grepl(unrelated_text, x, ignore.case = TRUE)
+    ))
+  
+  
   
   # How many records removed due to irrelevant analytical methods?
   print(
